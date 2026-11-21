@@ -1,21 +1,34 @@
-import { asObject, useAnecdoteActions } from '../store';
+import anecdoteService from '../services/anecdotes';
+import { useAnecdoteActions } from '../store';
 
 const AnecdodeForm = () => {
   const { add } = useAnecdoteActions();
 
-  const addNote = (e) => {
+  const addAnecdote = async (e) => {
     e.preventDefault();
 
-    const anecdote = e.target.querySelector('[data-testid="new"]').value;
-    add(asObject(anecdote));
+    const content = e.target.querySelector('[data-testid="new"]').value;
 
-    e.target.reset();
+    const newAnecdote = {
+      content,
+      votes: 0,
+    };
+
+    try {
+      const createdAnecdote = await anecdoteService.create(newAnecdote);
+
+      add(createdAnecdote);
+
+      e.target.reset();
+    } catch (error) {
+      console.error(error);
+    }
   };
 
   return (
     <>
       <h2>create new</h2>
-      <form onSubmit={addNote}>
+      <form onSubmit={addAnecdote}>
         <div>
           <input data-testid='new' />
         </div>
