@@ -1,8 +1,24 @@
+import anecdoteService from '../services/anecdotes';
 import { useAnecdoteActions, useVisibleAnecdotes } from '../store';
 
 const AnecdoteList = () => {
   const anecdotes = useVisibleAnecdotes();
   const { vote } = useAnecdoteActions();
+
+  const addVote = async (anecdote) => {
+    const updatedAnecdote = {
+      ...anecdote,
+      votes: anecdote.votes + 1,
+    };
+
+    try {
+      await anecdoteService.update(anecdote.id, updatedAnecdote);
+
+      vote(anecdote.id);
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
   return (
     <>
@@ -13,7 +29,7 @@ const AnecdoteList = () => {
             <div>{anecdote.content}</div>
             <div>
               has {anecdote.votes}
-              <button onClick={() => vote(anecdote.id)}>vote</button>
+              <button onClick={() => addVote(anecdote)}>vote</button>
             </div>
           </div>
         ))}
