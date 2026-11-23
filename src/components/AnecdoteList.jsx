@@ -3,8 +3,14 @@ import { useAnecdoteActions, useVisibleAnecdotes } from '../store';
 
 const AnecdoteList = () => {
   const anecdotes = useVisibleAnecdotes();
-  const { vote } = useAnecdoteActions();
+  const { vote, remove } = useAnecdoteActions();
   const { setNotification } = useAnecdoteActions();
+
+  const styleDelete = {
+    backgroundColor: 'red',
+    color: 'white',
+    marginLeft: 10,
+  };
 
   const addVote = async (anecdote) => {
     const updatedAnecdote = {
@@ -22,6 +28,20 @@ const AnecdoteList = () => {
     }
   };
 
+  const deleteAnectote = async (anecdote) => {
+    try {
+      if (anecdote.votes === 0) {
+        await anecdoteService.remove(anecdote.id);
+
+        remove(anecdote.id);
+
+        setNotification(`You deleted '${anecdote.content}'`);
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
   return (
     <>
       {anecdotes
@@ -32,6 +52,11 @@ const AnecdoteList = () => {
             <div>
               has {anecdote.votes}
               <button onClick={() => addVote(anecdote)}>vote</button>
+              <button
+                style={styleDelete}
+                onClick={() => deleteAnectote(anecdote)}>
+                delete
+              </button>
             </div>
           </div>
         ))}

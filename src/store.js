@@ -21,6 +21,11 @@ const useAnecdoteStore = create((set) => ({
     add: (anecdote) =>
       set((state) => ({ anecdotes: [...state.anecdotes, anecdote] })),
 
+    remove: (id) =>
+      set((state) => ({
+        anecdotes: state.anecdotes.filter((anecdote) => anecdote.id !== id),
+      })),
+
     setFilter: (value) => set(() => ({ filter: value })),
     setNotification: (value) => set(() => ({ notification: value })),
   },
