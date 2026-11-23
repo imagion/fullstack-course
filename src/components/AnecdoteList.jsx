@@ -4,6 +4,7 @@ import { useAnecdoteActions, useVisibleAnecdotes } from '../store';
 const AnecdoteList = () => {
   const anecdotes = useVisibleAnecdotes();
   const { vote } = useAnecdoteActions();
+  const { setNotification } = useAnecdoteActions();
 
   const addVote = async (anecdote) => {
     const updatedAnecdote = {
@@ -15,6 +16,7 @@ const AnecdoteList = () => {
       await anecdoteService.update(anecdote.id, updatedAnecdote);
 
       vote(anecdote.id);
+      setNotification(`You voted '${anecdote.content}'`);
     } catch (error) {
       console.error(error);
     }

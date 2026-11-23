@@ -2,7 +2,7 @@ import anecdoteService from '../services/anecdotes';
 import { useAnecdoteActions } from '../store';
 
 const AnecdodeForm = () => {
-  const { add } = useAnecdoteActions();
+  const { add, setNotification } = useAnecdoteActions();
 
   const addAnecdote = async (e) => {
     e.preventDefault();
@@ -18,6 +18,7 @@ const AnecdodeForm = () => {
       const createdAnecdote = await anecdoteService.create(newAnecdote);
 
       add(createdAnecdote);
+      setNotification(`You created '${createdAnecdote.content}'`);
 
       e.target.reset();
     } catch (error) {

@@ -4,6 +4,7 @@ import { useShallow } from 'zustand/react/shallow';
 const useAnecdoteStore = create((set) => ({
   anecdotes: [],
   filter: '',
+  notification: null,
 
   actions: {
     initialize: (anecdotes) => set({ anecdotes }),
@@ -21,6 +22,7 @@ const useAnecdoteStore = create((set) => ({
       set((state) => ({ anecdotes: [...state.anecdotes, anecdote] })),
 
     setFilter: (value) => set(() => ({ filter: value })),
+    setNotification: (value) => set(() => ({ notification: value })),
   },
 }));
 
@@ -37,7 +39,10 @@ export const useVisibleAnecdotes = () => {
   );
 };
 
-export const useFilter = () => useAnecdoteStore((state) => state.filter);
-
 export const useAnecdoteActions = () =>
   useAnecdoteStore((state) => state.actions);
+
+export const useFilter = () => useAnecdoteStore((state) => state.filter);
+
+export const useNotification = () =>
+  useAnecdoteStore((state) => state.notification);
