@@ -22,7 +22,7 @@ const AnecdoteList = () => {
       await anecdoteService.update(anecdote.id, updatedAnecdote);
 
       vote(anecdote.id);
-      setNotification(`You voted '${anecdote.content}'`);
+      setNotification(`you voted '${anecdote.content}'`);
     } catch (error) {
       console.error(error);
     }
@@ -30,13 +30,9 @@ const AnecdoteList = () => {
 
   const deleteAnectote = async (anecdote) => {
     try {
-      if (anecdote.votes === 0) {
-        await anecdoteService.remove(anecdote.id);
-
-        remove(anecdote.id);
-
-        setNotification(`You deleted '${anecdote.content}'`);
-      }
+      await anecdoteService.remove(anecdote.id);
+      remove(anecdote.id);
+      setNotification(`You deleted '${anecdote.content}'`);
     } catch (error) {
       console.error(error);
     }
@@ -52,11 +48,13 @@ const AnecdoteList = () => {
             <div>
               has {anecdote.votes}
               <button onClick={() => addVote(anecdote)}>vote</button>
-              <button
-                style={styleDelete}
-                onClick={() => deleteAnectote(anecdote)}>
-                delete
-              </button>
+              {!anecdote.votes && (
+                <button
+                  style={styleDelete}
+                  onClick={() => deleteAnectote(anecdote)}>
+                  delete
+                </button>
+              )}
             </div>
           </div>
         ))}
