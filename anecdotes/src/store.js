@@ -31,6 +31,8 @@ const useAnecdoteStore = create((set) => ({
   },
 }));
 
+export default useAnecdoteStore;
+
 export const useVisibleAnecdotes = () => {
   const { anecdotes, filter } = useAnecdoteStore(
     useShallow((state) => ({
