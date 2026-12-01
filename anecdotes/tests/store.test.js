@@ -2,6 +2,7 @@ import { createElement } from 'react';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import {
   cleanup,
+  fireEvent,
   render,
   renderHook,
   screen,
@@ -121,5 +122,41 @@ describe('Anectode initialization', () => {
 
     const { result } = renderHook(() => useVisibleAnecdotes());
     expect(result.current).toHaveLength(0);
+  });
+
+  it('successfully increases vote', async () => {
+    const mockAnecdotes = [
+      { id: '1', content: 'Test', votes: 0 },
+      { id: '2', content: 'Foo', votes: 3 },
+      { id: '3', content: 'Bar', votes: 1 },
+    ];
+
+    useAnecdoteStore.setState({
+      anecdotes: mockAnecdotes,
+      filter: '',
+      notification: null,
+    });
+
+    anecdoteService.update.mockResolvedValue({
+      id: '1',
+      content: 'Test',
+      votes: 1,
+    });
+
+    render(createElement(AnecdoteList));
+
+    const voteButtons = screen.getAllByText('vote');
+
+    fireEvent.click(voteButtons[2]);
+
+    await waitFor(() => {
+      expect(useAnecdoteStore.getState().anecdotes[0].votes).toBe(1);
+    });
+
+    expect(anecdoteService.update).toHaveBeenCalledWith('1', {
+      id: '1',
+      content: 'Test',
+      votes: 1,
+    });
   });
 });
