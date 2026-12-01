@@ -1,6 +1,12 @@
 import { createElement } from 'react';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import {
+  cleanup,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 
 vi.mock('../src/services/anecdotes', () => ({
   default: {
@@ -12,7 +18,7 @@ vi.mock('../src/services/anecdotes', () => ({
 }));
 
 import anecdoteService from '../src/services/anecdotes';
-import useAnecdoteStore from '../src/store';
+import useAnecdoteStore, { useVisibleAnecdotes } from '../src/store';
 import App from '../src/App';
 import AnecdoteList from '../src/components/AnecdoteList';
 
@@ -34,9 +40,7 @@ describe('Anectode initialization', () => {
       { id: '2', content: 'Foo', votes: 3 },
     ];
     anecdoteService.getAll.mockResolvedValue(mockAnecdotes);
-
     render(createElement(App));
-
     await waitFor(() => {
       expect(useAnecdoteStore.getState().anecdotes).toEqual(mockAnecdotes);
     });
@@ -66,5 +70,56 @@ describe('Anectode initialization', () => {
     const actualArray = renderedAnecdotes.map((element) => element.textContent);
 
     expect(actualArray).toEqual(expectedArray);
+  });
+
+  it('return empty filter anecdotes', () => {
+    const mockAnecdotes = [
+      { id: '1', content: 'Test', votes: 0 },
+      { id: '2', content: 'Foo', votes: 3 },
+      { id: '3', content: 'Bar', votes: 1 },
+    ];
+
+    useAnecdoteStore.setState({
+      anecdotes: mockAnecdotes,
+      filter: '',
+      notification: null,
+    });
+
+    const { result } = renderHook(() => useVisibleAnecdotes());
+    expect(result.current).toEqual(mockAnecdotes);
+  });
+
+  it('return filtered anecdotes', () => {
+    const mockAnecdotes = [
+      { id: '1', content: 'Test', votes: 0 },
+      { id: '2', content: 'Foo', votes: 3 },
+      { id: '3', content: 'Bar', votes: 1 },
+    ];
+
+    useAnecdoteStore.setState({
+      anecdotes: mockAnecdotes,
+      filter: 'Foo',
+      notification: null,
+    });
+
+    const { result } = renderHook(() => useVisibleAnecdotes());
+    expect(result.current).toEqual([mockAnecdotes[1]]);
+  });
+
+  it('return filtered anecdotes empty list', () => {
+    const mockAnecdotes = [
+      { id: '1', content: 'Test', votes: 0 },
+      { id: '2', content: 'Foo', votes: 3 },
+      { id: '3', content: 'Bar', votes: 1 },
+    ];
+
+    useAnecdoteStore.setState({
+      anecdotes: mockAnecdotes,
+      filter: 'one',
+      notification: null,
+    });
+
+    const { result } = renderHook(() => useVisibleAnecdotes());
+    expect(result.current).toHaveLength(0);
   });
 });
