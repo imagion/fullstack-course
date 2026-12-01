@@ -1,6 +1,6 @@
 import { createElement } from 'react';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { render, waitFor } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 
 vi.mock('../src/services/anecdotes', () => ({
   default: {
@@ -14,6 +14,7 @@ vi.mock('../src/services/anecdotes', () => ({
 import anecdoteService from '../src/services/anecdotes';
 import useAnecdoteStore from '../src/store';
 import App from '../src/App';
+import AnecdoteList from '../src/components/AnecdoteList';
 
 // 1. Write a test that verifies the state is initialized with the anecdotes returned by the backend.
 // 2. Write a test that verifies the component displaying anecdotes receives the anecdotes from the store sorted by votes.
@@ -23,6 +24,7 @@ import App from '../src/App';
 beforeEach(() => {
   useAnecdoteStore.setState({ anecdotes: [], filter: '', notification: null });
   vi.clearAllMocks();
+  cleanup();
 });
 
 describe('Anectode initialization', () => {
@@ -40,5 +42,29 @@ describe('Anectode initialization', () => {
     });
 
     expect(anecdoteService.getAll).toHaveBeenCalledTimes(1);
+  });
+
+  it('returned anecdotes from the store sorted by votes', async () => {
+    const mockAnecdotes = [
+      { id: '1', content: 'Test', votes: 0 },
+      { id: '2', content: 'Foo', votes: 3 },
+      { id: '3', content: 'Bar', votes: 1 },
+    ];
+
+    const expectedArray = ['Foo', 'Bar', 'Test'];
+
+    useAnecdoteStore.setState({
+      anecdotes: mockAnecdotes,
+      filter: '',
+      notification: null,
+    });
+
+    render(createElement(AnecdoteList));
+
+    const renderedAnecdotes = screen.getAllByText(/Test|Foo|Bar/);
+
+    const actualArray = renderedAnecdotes.map((element) => element.textContent);
+
+    expect(actualArray).toEqual(expectedArray);
   });
 });
