@@ -43,7 +43,7 @@ const AnecdoteList = () => {
       {anecdotes
         .toSorted((a, b) => b.votes - a.votes)
         .map((anecdote) => (
-          <div key={anecdote.id}>
+          <div key={anecdote.id} data-testid='anecdote'>
             <div>{anecdote.content}</div>
             <div>
               has {anecdote.votes}
